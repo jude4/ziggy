@@ -43,6 +43,12 @@ class Ziggy implements JsonSerializable
             return $this->group($group);
         }
 
+        // SECURE BY DEFAULT: No routes exposed unless explicitly configured
+        // This requires developers to opt-in to route exposure
+        if (! config()->has('ziggy.except') && ! config()->has('ziggy.only') && ! config()->has('ziggy.skip')) {
+            return collect();  // Return empty collection - zero routes exposed by default
+        }
+
         if (config()->has('ziggy.except') && ! config()->has('ziggy.only')) {
             return $this->filter(config('ziggy.except'), false)->routes;
         }
